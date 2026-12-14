@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/plant.dart';
 import '../services/plant_storage.dart';
 import 'add_plant_screen.dart';
-
+import 'plant_detail_screen.dart';
 class PlantsScreen extends StatefulWidget {
   const PlantsScreen({super.key});
 
@@ -80,6 +80,16 @@ class _PlantsScreenState extends State<PlantsScreen> {
                   color: Colors.white,
                   margin: const EdgeInsets.only(bottom: 12),
                   child: ListTile(
+                      onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => PlantDetailScreen(
+                                plant: plants[index],
+                              ),
+                            ),
+                          );
+                        },
                     leading: const CircleAvatar(
                       backgroundColor: Color(0xFFE5EFE1),
                       child: Icon(
