@@ -50,7 +50,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'PlantCare 🌱',
+          'PlantCare67',
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: Color(0xFF476B4D),
