@@ -1,28 +1,35 @@
-import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/plant.dart';
 
 class PlantStorage {
-  static const String storageKey = 'plants';
+  static final CollectionReference<Map<String, dynamic>> plantsCollection =
+      FirebaseFirestore.instance.collection('plants');
 
   static Future<List<Plant>> getPlants() async {
-    final prefs = await SharedPreferences.getInstance();
-    final data = prefs.getString(storageKey);
+    final snapshot = await plantsCollection.get();
 
-    if (data == null) return [];
-
-    final List decoded = jsonDecode(data);
-
-    return decoded
-        .map((item) => Plant.fromJson(item))
-        .toList();
+    return snapshot.docs.map((doc) {
+      return Plant.fromJson({
+        ...doc.data(),
+        'id': doc.id,
+      });
+    }).toList();
   }
 
   static Future<void> savePlants(List<Plant> plants) async {
-    final prefs = await SharedPreferences.getInstance();
+    final snapshot = await plantsCollection.get();
+    final batch = FirebaseFirestore.instance.batch();
 
-    final data = plants.map((plant) => plant.toJson()).toList();
+    for (final doc in snapshot.docs) {
+      batch.delete(doc.reference);
+    }
 
-    await prefs.setString(storageKey, jsonEncode(data));
+    for (final plant in plants) {
+      final doc = plantsCollection.doc(plant.id);
+      batch.set(doc, plant.toJson());
+    }
+
+    await batch.commit();
   }
 }
